@@ -145,7 +145,7 @@ apply_sensitivity_label <- function(file, label) {
     )
   }
 
-  valid_labels <- c("Personal", "OFFICIAL", "OFFICIAL_SENSITIVE_VMO")
+  valid_labels <- names(sensitivity_label_xml)
   if (!label %in% valid_labels) {
     cli::cli_abort(
       "{.arg label} must be one of {.or {.val {valid_labels}}}, not {.val {label}}."
