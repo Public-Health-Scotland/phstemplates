@@ -276,7 +276,7 @@ apply_sensitivity_label <- function(file, label) {
 }
 
 # Validate a file path and return its lower-case extension.
-validate_sensitivity_file <- function(file, mode,  call = parent.frame()) {
+validate_sensitivity_file <- function(file, mode, call = parent.frame()) {
   if (!is.character(file) || length(file) != 1L || is.na(file) || file == "") {
     cli::cli_abort(
       "{.arg file} must be a single non-empty character string or a {.cls wbWorkbook} object.",
