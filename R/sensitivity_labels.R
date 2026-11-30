@@ -18,6 +18,7 @@
 #' }
 #' @family Sensitivity Label functions
 #' @export
+#' @md
 read_sensitivity_label <- function(file) {
   if (missing(file)) {
     cli::cli_abort("{.arg file} is missing with no default.")
@@ -109,6 +110,7 @@ read_sensitivity_label <- function(file) {
 #'   [openxlsx2::wbWorkbook] object if a workbook was supplied.
 #' @family Sensitivity Label functions
 #' @export
+#' @md
 #' @examples
 #' wb <- openxlsx2::wb_workbook() |>
 #'   openxlsx2::wb_add_worksheet("Sheet1") |>

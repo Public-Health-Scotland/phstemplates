@@ -8,14 +8,14 @@ apply_sensitivity_label(file, label)
 }
 \arguments{
 \item{file}{Path to a file (.xlsx, .xlsm, .docx, .docm), or an openxlsx2
-[openxlsx2::wbWorkbook] object.}
+\link[openxlsx2:wbWorkbook]{openxlsx2::wbWorkbook} object.}
 
 \item{label}{Sensitivity label. One of "Personal", "OFFICIAL", or
 "OFFICIAL_SENSITIVE_VMO".}
 }
 \value{
 Invisibly, the file path if a file path was supplied, or the modified
-  [openxlsx2::wbWorkbook] object if a workbook was supplied.
+\link[openxlsx2:wbWorkbook]{openxlsx2::wbWorkbook} object if a workbook was supplied.
 }
 \description{
 Applies a PHS/NHS sensitivity label to a Word or Excel file

@@ -8,7 +8,7 @@ read_sensitivity_label(file)
 }
 \arguments{
 \item{file}{Path to a file (.xlsx, .xlsm, .docx, .docm), or an openxlsx2
-[openxlsx2::wbWorkbook] object.}
+\link[openxlsx2:wbWorkbook]{openxlsx2::wbWorkbook} object.}
 }
 \value{
 The sensitivity label name, or "No label" if none is found.
