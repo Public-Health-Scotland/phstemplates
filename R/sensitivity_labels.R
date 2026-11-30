@@ -46,9 +46,8 @@ read_sensitivity_label <- function(file) {
 
     label_name <- which(sensitivity_label_xml == mips) |> names()
   } else {
-    ## Extracting label within Word docs ----
 
-    file_name <- tools::file_path_sans_ext(basename(file))
+    ## Extracting label within Word docs ----
     zipdir <- tempfile()
     on.exit(unlink(zipdir, recursive = TRUE), add = TRUE)
 
