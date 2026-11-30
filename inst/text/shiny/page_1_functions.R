@@ -22,7 +22,7 @@ mtcars_plot <- function(dataset) {
       legend = list(
         x = 100,
         y = 0.5,
-        title = list(text = 'Number of cylinders')
+        title = list(text = "Number of cylinders")
       ),
       yaxis = yaxis_plots,
       xaxis = xaxis_plots

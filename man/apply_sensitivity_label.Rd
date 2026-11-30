@@ -7,28 +7,35 @@
 apply_sensitivity_label(file, label)
 }
 \arguments{
-\item{file}{Path to the file (.xlsx, .xlsm, .docx, .docm)}
+\item{file}{Path to a file (.xlsx, .xlsm, .docx, .docm), or an openxlsx2
+\link[openxlsx2:wbWorkbook]{openxlsx2::wbWorkbook} object.}
 
-\item{label}{Sensitivity label. One of: 'Personal', 'OFFICIAL',
-'OFFICIAL_SENSITIVE_VMO'.}
+\item{label}{Sensitivity label. One of "Personal", "OFFICIAL", or
+"OFFICIAL_SENSITIVE_VMO".}
 }
 \value{
-Silently returns the file path if successful.
+Invisibly, the file path if a file path was supplied, or the modified
+\link[openxlsx2:wbWorkbook]{openxlsx2::wbWorkbook} object if a workbook was supplied.
 }
 \description{
-Applies a sensitivity label to a Word or Excel file using openxlsx2
-and built-in XML. Supported labels are 'Personal', 'OFFICIAL', and
-'OFFICIAL_SENSITIVE_VMO' (visual markings only).
+Applies a PHS/NHS sensitivity label to a Word or Excel file
+or an openxlsx2 workbook object. Supported labels are "Personal", "OFFICIAL",
+and "OFFICIAL_SENSITIVE_VMO" (visual markings only).
 
-The function loads the file, applies the specified sensitivity label
-using the appropriate XML, and saves the modified file. If successful, it
-silently returns the file path.
+For a file path, the function applies the label and saves the modified file
+in place. For a workbook object, it returns a modified copy of the workbook
+without saving it to disk or modifying the input workbook.
 }
 \examples{
+wb <- openxlsx2::wb_workbook() |>
+  openxlsx2::wb_add_worksheet("Sheet1") |>
+  apply_sensitivity_label("OFFICIAL")
+
+read_sensitivity_label(wb)
+
 \dontrun{
-# Apply a sensitivity label to an Excel file
-# Returns the file path invisibly if successful
 apply_sensitivity_label("myfile.xlsx", "Personal")
+openxlsx2::wb_save(wb, "myfile.xlsx")
 }
 }
 \seealso{

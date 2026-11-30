@@ -549,3 +549,43 @@ test_that("comprehensive parameter validation for read_sensitivity_label", {
   # Clean up
   unlink(c(tmp, txt_file, pdf_file, no_ext_file))
 })
+
+test_that("sensitivity label functions support workbook objects", {
+  wb <- openxlsx2::wb_workbook() |>
+    openxlsx2::wb_add_worksheet("Sheet1")
+
+  expect_equal(read_sensitivity_label(wb), "No label")
+
+  for (label in c("Personal", "OFFICIAL", "OFFICIAL_SENSITIVE_VMO")) {
+    labelled_wb <- apply_sensitivity_label(wb, label)
+
+    expect_s3_class(labelled_wb, "wbWorkbook")
+    expect_equal(read_sensitivity_label(labelled_wb), label)
+    expect_equal(read_sensitivity_label(wb), "No label")
+  }
+
+  expect_invisible(apply_sensitivity_label(wb, "OFFICIAL"))
+  expect_error(apply_sensitivity_label(wb, "INVALID"), "`label` must be one of")
+})
+
+test_that("workbook sensitivity labels can be replaced and saved", {
+  wb <- openxlsx2::wb_workbook() |>
+    openxlsx2::wb_add_worksheet("Sheet1") |>
+    apply_sensitivity_label("Personal")
+
+  labelled_wb <- apply_sensitivity_label(wb, "OFFICIAL")
+
+  expect_equal(read_sensitivity_label(wb), "Personal")
+  expect_equal(read_sensitivity_label(labelled_wb), "OFFICIAL")
+
+  tmp <- tempfile(fileext = ".xlsx")
+  on.exit(unlink(tmp), add = TRUE)
+
+  openxlsx2::wb_save(labelled_wb, tmp)
+
+  expect_equal(read_sensitivity_label(tmp), "OFFICIAL")
+  expect_equal(
+    read_sensitivity_label(openxlsx2::wb_load(tmp)),
+    "OFFICIAL"
+  )
+})
