@@ -49,7 +49,8 @@ read_sensitivity_label <- function(file) {
     ## Extracting label within Word docs ----
 
     file_name <- tools::file_path_sans_ext(basename(file))
-    zipdir <- file.path(tempdir(), file_name)
+    zipdir <- tempfile()
+    on.exit(unlink(zipdir, recursive = TRUE), add = TRUE)
 
     utils::unzip(file, exdir = zipdir)
 
@@ -76,8 +77,6 @@ read_sensitivity_label <- function(file) {
     } else {
       return("No label")
     }
-
-    unlink(zipdir, recursive = TRUE)
   }
 
   if (length(label_name) == 0L) {
@@ -184,7 +183,8 @@ apply_sensitivity_label <- function(file, label) {
     file_name <- tools::file_path_sans_ext(basename(file))
 
     # Zipping process needs its own directory
-    zipdir <- file.path(tempdir(), file_name)
+    zipdir <- tempfile()
+    on.exit(unlink(zipdir, recursive = TRUE), add = TRUE)
 
     utils::unzip(file, exdir = zipdir)
 
@@ -266,8 +266,6 @@ apply_sensitivity_label <- function(file, label) {
       root = zipdir,
       mode = "mirror"
     )
-
-    unlink(zipdir, recursive = TRUE)
   }
 
   cli::cli_alert_success(
