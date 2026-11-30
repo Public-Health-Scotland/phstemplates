@@ -1,73 +1,53 @@
 #' Read Sensitivity Label
-#' @description Reads the sensitivity label from a Word or Excel file using
-#' openxlsx2 package functions. Returns the label name, 'no label' if none is found,
-#' or errors if unexpected.
+#' @description Reads the PHS/NHS sensitivity label from a Word or Excel file
+#' or an openxlsx2 workbook object. Returns the label name, "No label" if none
+#' is found, or errors if the label is unknown.
 #'
-#' @param file Path to the file (.xlsx, .xlsm, .docx, docm)
-#' @return The sensitivity label name, or 'no label' if none is found.
+#' @param file Path to a file (.xlsx, .xlsm, .docx, .docm), or an openxlsx2
+#'   [openxlsx2::wbWorkbook] object.
+#' @return The sensitivity label name, or "No label" if none is found.
 #' @examples
+#' wb <- openxlsx2::wb_workbook() |>
+#'   openxlsx2::wb_add_worksheet("Sheet1") |>
+#'   apply_sensitivity_label("OFFICIAL")
+#'
+#' read_sensitivity_label(wb)
+#'
 #' \dontrun{
-#' # Read the sensitivity label from an Excel file
-#' # Returns the label name or "no label" if none exists
-#' label <- read_sensitivity_label("myfile.xlsx")
-#' print(label) # "Personal"
+#' read_sensitivity_label("myfile.xlsx")
 #' }
 #' @family Sensitivity Label functions
 #' @export
 read_sensitivity_label <- function(file) {
-  # Parameter validation
   if (missing(file)) {
-    cli::cli_abort(
-      "{.arg file} is missing with no default."
-    )
+    cli::cli_abort("{.arg file} is missing with no default.")
   }
 
   if (is.null(file)) {
-    cli::cli_abort(
-      "{.arg file} must not be {.val NULL}."
-    )
+    cli::cli_abort("{.arg file} must not be {.val NULL}.")
   }
 
-  if (!is.character(file) || length(file) != 1L || is.na(file) || file == "") {
-    cli::cli_abort(
-      "{.arg file} must be a single non-empty character string."
-    )
-  }
+  is_workbook <- inherits(file, "wbWorkbook")
 
-  # Check file existence
-  if (!file.exists(file)) {
-    cli::cli_abort(
-      "File {.path {file}} does not exist."
-    )
-  }
-
-  # Check file is valid
-  file_ext <- tolower(tools::file_ext(file))
-  if (!file_ext %in% c("xlsx", "xlsm", "docx", "docm")) {
-    cli::cli_abort(
-      "{.arg file} must be an Excel workbook or Word document with {.val .xlsx}, {.val .xlsm}, or {.val .docx}, {.val .docm} extension, not {.val .{file_ext}}."
-    )
+  if (!is_workbook) {
+    file_ext <- validate_sensitivity_file(file, mode = "read")
   }
 
   ## Extracting label within Excel workbooks ----
 
-  if (file_ext %in% c("xlsx", "xlsm")) {
-    wb <- openxlsx2::wb_load(file)
+  if (is_workbook || file_ext %in% c("xlsx", "xlsm")) {
+    wb <- if (is_workbook) file else openxlsx2::wb_load(file)
     mips <- openxlsx2::wb_get_mips(wb)
 
     if (is.null(mips) || length(mips) == 0L || mips == "") {
       return("No label")
     }
 
-    # Try to extract label name from XML
     label_name <- which(sensitivity_label_xml == mips) |> names()
-  }
+  } else {
+    ## Extracting label within Word docs ----
 
-  ## Extracting label within Word docs ----
-
-  if (file_ext %in% c("docx", "docm")) {
     file_name <- tools::file_path_sans_ext(basename(file))
-
     zipdir <- file.path(tempdir(), file_name)
 
     utils::unzip(file, exdir = zipdir)
@@ -100,66 +80,61 @@ read_sensitivity_label <- function(file) {
   }
 
   if (length(label_name) == 0L) {
+    if (is_workbook) {
+      cli::cli_abort("Unknown sensitivity label ID found in workbook.")
+    }
+
     cli::cli_abort(
       "Unknown sensitivity label ID found in file {.path {file}}."
     )
   }
 
-  return(label_name)
+  label_name
 }
 
 
 #' Apply Sensitivity Label
-#' @description Applies a sensitivity label to a Word or Excel file using openxlsx2
-#' and built-in XML. Supported labels are 'Personal', 'OFFICIAL', and
-#' 'OFFICIAL_SENSITIVE_VMO' (visual markings only).
+#' @description Applies a PHS/NHS sensitivity label to a Word or Excel file
+#' or an openxlsx2 workbook object. Supported labels are "Personal", "OFFICIAL",
+#' and "OFFICIAL_SENSITIVE_VMO" (visual markings only).
 #'
-#' The function loads the file, applies the specified sensitivity label
-#' using the appropriate XML, and saves the modified file. If successful, it
-#' silently returns the file path.
+#' For a file path, the function applies the label and saves the modified file
+#' in place. For a workbook object, it returns a modified copy of the workbook
+#' without saving it to disk or modifying the input workbook.
 #'
-#' @param file Path to the file (.xlsx, .xlsm, .docx, .docm)
-#' @param label Sensitivity label. One of: 'Personal', 'OFFICIAL',
-#' 'OFFICIAL_SENSITIVE_VMO'.
-#' @return Silently returns the file path if successful.
+#' @inheritParams read_sensitivity_label
+#' @param label Sensitivity label. One of "Personal", "OFFICIAL", or
+#'   "OFFICIAL_SENSITIVE_VMO".
+#' @return Invisibly, the file path if a file path was supplied, or the modified
+#'   [openxlsx2::wbWorkbook] object if a workbook was supplied.
 #' @family Sensitivity Label functions
 #' @export
 #' @examples
+#' wb <- openxlsx2::wb_workbook() |>
+#'   openxlsx2::wb_add_worksheet("Sheet1") |>
+#'   apply_sensitivity_label("OFFICIAL")
+#'
+#' read_sensitivity_label(wb)
+#'
 #' \dontrun{
-#' # Apply a sensitivity label to an Excel file
-#' # Returns the file path invisibly if successful
 #' apply_sensitivity_label("myfile.xlsx", "Personal")
+#' openxlsx2::wb_save(wb, "myfile.xlsx")
 #' }
 apply_sensitivity_label <- function(file, label) {
-  # Parameter validation
   if (missing(file)) {
-    cli::cli_abort(
-      "{.arg file} is missing with no default."
-    )
+    cli::cli_abort("{.arg file} is missing with no default.")
   }
 
   if (missing(label)) {
-    cli::cli_abort(
-      "{.arg label} is missing with no default."
-    )
+    cli::cli_abort("{.arg label} is missing with no default.")
   }
 
   if (is.null(file)) {
-    cli::cli_abort(
-      "{.arg file} must not be {.val NULL}."
-    )
+    cli::cli_abort("{.arg file} must not be {.val NULL}.")
   }
 
   if (is.null(label)) {
-    cli::cli_abort(
-      "{.arg label} must not be {.val NULL}."
-    )
-  }
-
-  if (!is.character(file) || length(file) != 1L || is.na(file) || file == "") {
-    cli::cli_abort(
-      "{.arg file} must be a single non-empty character string."
-    )
+    cli::cli_abort("{.arg label} must not be {.val NULL}.")
   }
 
   if (
@@ -170,7 +145,6 @@ apply_sensitivity_label <- function(file, label) {
     )
   }
 
-  # Validate label against supported options
   valid_labels <- c("Personal", "OFFICIAL", "OFFICIAL_SENSITIVE_VMO")
   if (!label %in% valid_labels) {
     cli::cli_abort(
@@ -178,23 +152,19 @@ apply_sensitivity_label <- function(file, label) {
     )
   }
 
-  # Check file existence
-  if (!file.exists(file)) {
-    cli::cli_abort(
-      "File {.path {file}} does not exist."
-    )
-  }
-
-  # Check file is valid
-  file_ext <- tolower(tools::file_ext(file))
-  if (!file_ext %in% c("xlsx", "xlsm", "docx", "docm")) {
-    cli::cli_abort(
-      "{.arg file} must be an Excel workbook or Word document with{.val .xlsx}, {.val .xlsm}, or {.val .docx}, {.val .docm} extension, not {.val .{file_ext}}."
-    )
-  }
-
-  # Get label data
   xml <- sensitivity_label_xml[[label]]
+
+  if (inherits(file, "wbWorkbook")) {
+    wb <- openxlsx2::wb_add_mips(file, xml)
+
+    cli::cli_alert_success(
+      "Sensitivity label {.val {label}} successfully applied to workbook."
+    )
+
+    return(invisible(wb))
+  }
+
+  file_ext <- validate_sensitivity_file(file, mode = "write")
 
   ## Apply label to Excel workbooks ----
 
@@ -212,10 +182,8 @@ apply_sensitivity_label <- function(file, label) {
     file_name <- tools::file_path_sans_ext(basename(file))
 
     # Zipping process needs its own directory
-    # Creates the temporary directory at the same time
     zipdir <- file.path(tempdir(), file_name)
 
-    # Unzip the file into the dir
     utils::unzip(file, exdir = zipdir)
 
     # Formatting as xml, not character data.
@@ -305,4 +273,39 @@ apply_sensitivity_label <- function(file, label) {
   )
 
   invisible(file)
+}
+
+# Validate a file path and return its lower-case extension.
+validate_sensitivity_file <- function(file, mode,  call = parent.frame()) {
+  if (!is.character(file) || length(file) != 1L || is.na(file) || file == "") {
+    cli::cli_abort(
+      "{.arg file} must be a single non-empty character string or a {.cls wbWorkbook} object.",
+      call = call
+    )
+  }
+
+  if (!file.exists(file)) {
+    cli::cli_abort(
+      "File {.path {file}} does not exist.",
+      call = call
+    )
+  }
+
+  file_ext <- tolower(tools::file_ext(file))
+
+  if (!file_ext %in% c("xlsx", "xlsm", "docx", "docm")) {
+    cli::cli_abort(
+      "{.arg file} must be an Excel workbook or Word document with {.val .xlsx}, {.val .xlsm}, {.val .docx}, {.val .docm} extension, not {.val .{file_ext}}.",
+      call = call
+    )
+  }
+
+  if (!fs::file_access(file, mode)) {
+    cli::cli_abort(
+      "You do not have {mode} permissions on {.arg file}.",
+      call = call
+    )
+  }
+
+  file_ext
 }
