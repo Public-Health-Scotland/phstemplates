@@ -85,8 +85,8 @@ additional details.}
 
 \item{cover_date}{Date to be used in the cover page.}
 
-\item{label}{Sensitivity label. One of: 'Personal', 'OFFICIAL',
-'OFFICIAL_SENSITIVE_VMO'.}
+\item{label}{Sensitivity label. One of "Personal", "OFFICIAL", or
+"OFFICIAL_SENSITIVE_VMO".}
 }
 \value{
 R Markdown output format to pass to \code{\link[rmarkdown]{render}}
