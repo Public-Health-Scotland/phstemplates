@@ -278,7 +278,7 @@ apply_sensitivity_label <- function(file, label) {
 # Validate a file path and return its lower-case extension.
 validate_sensitivity_file <- function(file, mode, call = parent.frame()) {
   mode <- match.arg(mode, c("read", "write"))
-  
+
   if (!is.character(file) || length(file) != 1L || is.na(file) || file == "") {
     cli::cli_abort(
       "{.arg file} must be a single non-empty character string or a {.cls wbWorkbook} object.",
@@ -295,21 +295,24 @@ validate_sensitivity_file <- function(file, mode, call = parent.frame()) {
     )
   }
 
-access_mode <- switch(mode, read = 4L, write = 6L)
+  access_mode <- switch(mode,
+    read = 4L,
+    write = 6L
+  )
 
-if (file.access(file, mode = access_mode) != 0L) {
-  if (!file.exists(file)) {
+  if (file.access(file, mode = access_mode) != 0L) {
+    if (!file.exists(file)) {
+      cli::cli_abort(
+        "File {.path {file}} does not exist.",
+        call = call
+      )
+    }
+
     cli::cli_abort(
-      "File {.path {file}} does not exist.",
+      "You do not have {mode} permissions on {.path {file}}.",
       call = call
     )
   }
-  
-  cli::cli_abort(
-    "You do not have {mode} permissions on {.path {file}}.",
-    call = call
-  )
-}
 
   file_ext
 }
