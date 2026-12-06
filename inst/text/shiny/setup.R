@@ -38,14 +38,14 @@ yaxis_plots <- list(
 
 # Buttons to remove from plotly plots
 bttn_remove <- list(
-  'select2d',
-  'lasso2d',
-  'zoomIn2d',
-  'zoomOut2d',
-  'autoScale2d',
-  'toggleSpikelines',
-  'hoverCompareCartesian',
-  'hoverClosestCartesian'
+  "select2d",
+  "lasso2d",
+  "zoomIn2d",
+  "zoomOut2d",
+  "autoScale2d",
+  "toggleSpikelines",
+  "hoverCompareCartesian",
+  "hoverClosestCartesian"
 )
 
 # LOAD IN DATA HERE ----

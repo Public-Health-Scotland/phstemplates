@@ -6,6 +6,6 @@ output$intro_page_ui <- renderUI({
       h2("This is a header"),
       p("This is some text"),
       p(strong("This is some bold text"))
-    ) #fluidrow
+    ) # fluidrow
   ) # div
 }) # renderUI
