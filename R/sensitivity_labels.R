@@ -46,7 +46,6 @@ read_sensitivity_label <- function(file) {
 
     label_name <- which(sensitivity_label_xml == mips) |> names()
   } else {
-
     ## Extracting label within Word docs ----
     zipdir <- tempfile()
     on.exit(unlink(zipdir, recursive = TRUE), add = TRUE)
@@ -294,10 +293,7 @@ validate_sensitivity_file <- function(file, mode, call = parent.frame()) {
     )
   }
 
-  access_mode <- switch(mode,
-    read = 4L,
-    write = 6L
-  )
+  access_mode <- switch(mode, read = 4L, write = 6L)
 
   if (file.access(file, mode = access_mode) != 0L) {
     if (!file.exists(file)) {
