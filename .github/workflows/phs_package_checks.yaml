@@ -14,8 +14,13 @@ permissions:
   statuses: read
 
 jobs:
-  PHS-checks:
+  PHS-package-checks:
     uses: Public-Health-Scotland/actions/.github/workflows/phs_package_checks.yaml@v3.3.0
+    with:
+      lint: true
+      lint_changed_files_only: true
+      lint_error_on_lint: false
+      style: air
     permissions: 
       contents: write
       pull-requests: write

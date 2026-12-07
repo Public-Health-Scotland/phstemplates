@@ -11,3 +11,4 @@
 ^pkgdown$
 air.toml
 ^inst/extdata/_extensions$
+^air\.toml$
