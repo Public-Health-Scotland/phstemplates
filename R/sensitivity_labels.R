@@ -44,7 +44,13 @@ read_sensitivity_label <- function(file) {
       return("No label")
     }
 
+    # Retain exact matching where possible, otherwise parse the XML
     label_name <- which(sensitivity_label_xml == mips) |> names()
+
+    if (length(label_name) == 0L) {
+      label_name <- extract_sensitivity_label(mips)
+    }
+
   } else {
     ## Extracting label within Word docs ----
     zipdir <- tempfile()
@@ -59,19 +65,13 @@ read_sensitivity_label <- function(file) {
     ))
 
     if (label_file_exists) {
-      mips <- xml2::read_xml(file.path(zipdir, "docMetadata", "LabelInfo.xml"))
+      mips <- xml2::read_xml(file.path(
+        zipdir,
+        "docMetadata",
+        "LabelInfo.xml"
+      ))
 
-      label_node <- xml2::xml_find_first(mips, "//clbl:label")
-      id_value <- xml2::xml_attr(label_node, "id")
-
-      # If the label ID is the same as the site ID, return no label
-      if (id_value == xml2::xml_attr(label_node, "siteId")) {
-        label_name <- "No label"
-      } else {
-        id_value <- substr(id_value, 2, nchar(id_value) - 1)
-        label_id <- grep(id_value, unlist(sensitivity_label_xml), fixed = TRUE)
-        label_name <- names(sensitivity_label_xml)[label_id]
-      }
+      label_name <- extract_sensitivity_label(mips)
     } else {
       return("No label")
     }
@@ -310,4 +310,39 @@ validate_sensitivity_file <- function(file, mode, call = parent.frame()) {
   }
 
   file_ext
+}
+
+# Extract a sensitivity label from its XML representation.
+extract_sensitivity_label <- function(mips) {
+  if (!inherits(mips, "xml_document")) {
+    mips <- xml2::read_xml(mips)
+  }
+
+  label_node <- xml2::xml_find_first(
+    mips,
+    "//*[local-name()='label' and namespace-uri()='http://schemas.microsoft.com/office/2020/mipLabelMetadata']"
+  )
+
+  if (inherits(label_node, "xml_missing")) {
+    return("No label")
+  }
+
+  id_value <- xml2::xml_attr(label_node, "id")
+
+  # If the label ID is the same as the site ID, return no label
+  if (identical(id_value, xml2::xml_attr(label_node, "siteId"))) {
+    return("No label")
+  }
+
+  # Remove braces from the GUID
+  id_value <- gsub("[{}]", "", id_value)
+
+  label_id <- grep(
+    id_value,
+    unlist(sensitivity_label_xml),
+    fixed = TRUE,
+    ignore.case = TRUE
+  )
+
+  names(sensitivity_label_xml)[label_id]
 }

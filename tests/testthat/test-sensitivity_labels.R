@@ -589,3 +589,25 @@ test_that("workbook sensitivity labels can be replaced and saved", {
     "OFFICIAL"
   )
 })
+
+
+test_that("Excel sensitivity labels work without contentBits", {
+  wb <- openxlsx2::wb_workbook() |>
+    openxlsx2::wb_add_worksheet("Sheet1") |>
+    apply_sensitivity_label("OFFICIAL")
+
+  mips <- openxlsx2::wb_get_mips(wb)
+
+  # Remove the optional contentBits attribute
+  mips <- gsub(
+    ' contentBits="[^"]*"',
+    "",
+    mips
+  )
+
+  expect_equal(
+    extract_sensitivity_label(mips),
+    "OFFICIAL"
+  )
+})
+
