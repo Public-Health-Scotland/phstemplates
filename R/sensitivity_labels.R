@@ -50,7 +50,6 @@ read_sensitivity_label <- function(file) {
     if (length(label_name) == 0L) {
       label_name <- extract_sensitivity_label(mips)
     }
-
   } else {
     ## Extracting label within Word docs ----
     zipdir <- tempfile()
