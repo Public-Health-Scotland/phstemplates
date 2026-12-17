@@ -17,8 +17,8 @@ make_table <- function(input_data_table, rows_to_display = 20) {
 
   dt <- DT::datatable(
     input_data_table,
-    style = 'bootstrap',
-    class = 'table-bordered table-condensed',
+    style = "bootstrap",
+    class = "table-bordered table-condensed",
     rownames = FALSE,
     filter = "top",
     colnames = table_colnames,
@@ -26,7 +26,7 @@ make_table <- function(input_data_table, rows_to_display = 20) {
       pageLength = rows_to_display,
       scrollX = FALSE,
       scrollY = FALSE,
-      dom = 'tip',
+      dom = "tip",
       autoWidth = TRUE,
       # style header
       initComplete = htmlwidgets::JS(

@@ -1,3 +1,7 @@
+# phstemplates (development version)
+
+* `read_sensitivity_label()` and `apply_sensitivity_label()` now support `openxlsx2` workbook objects in addition to file paths, allowing sensitivity labels to be applied without first saving the workbook to disk.
+
 # phstemplates 1.3.0
 
 * Added PHS Quarto HTML template, accessible through `create_phs_html()`.

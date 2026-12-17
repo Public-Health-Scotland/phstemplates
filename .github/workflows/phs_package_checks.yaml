@@ -2,7 +2,8 @@ on:
   push:
     branches: [main, master]
   pull_request:
-  merge_group:
+    types: [opened, reopened, ready_for_review, auto_merge_enabled, synchronize]
+  merge_group: 
   workflow_dispatch:
 
 name: phs_package_checks.yaml

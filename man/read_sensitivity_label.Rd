@@ -7,22 +7,26 @@
 read_sensitivity_label(file)
 }
 \arguments{
-\item{file}{Path to the file (.xlsx, .xlsm, .docx, docm)}
+\item{file}{Path to a file (.xlsx, .xlsm, .docx, .docm), or an openxlsx2
+\link[openxlsx2:wbWorkbook]{openxlsx2::wbWorkbook} object.}
 }
 \value{
-The sensitivity label name, or 'no label' if none is found.
+The sensitivity label name, or "No label" if none is found.
 }
 \description{
-Reads the sensitivity label from a Word or Excel file using
-openxlsx2 package functions. Returns the label name, 'no label' if none is found,
-or errors if unexpected.
+Reads the PHS/NHS sensitivity label from a Word or Excel file
+or an openxlsx2 workbook object. Returns the label name, "No label" if none
+is found, or errors if the label is unknown.
 }
 \examples{
+wb <- openxlsx2::wb_workbook() |>
+  openxlsx2::wb_add_worksheet("Sheet1") |>
+  apply_sensitivity_label("OFFICIAL")
+
+read_sensitivity_label(wb)
+
 \dontrun{
-# Read the sensitivity label from an Excel file
-# Returns the label name or "no label" if none exists
-label <- read_sensitivity_label("myfile.xlsx")
-print(label) # "Personal"
+read_sensitivity_label("myfile.xlsx")
 }
 }
 \seealso{

@@ -25,26 +25,24 @@ ui <- fluidPage(
         includeCSS("www/styles.css"), # CSS stylesheet
         tags$link(rel = "shortcut icon", href = "favicon_phs.ico") # Icon for browser tab
       ),
-      ##############################################.
+      ############################################## .
       # INTRO PAGE ----
-      ##############################################.
+      ############################################## .
       tabPanel(
         title = "Introduction",
         icon = icon_no_warning_fn("circle-info"),
         value = "intro",
-
         h1("Welcome to the dashboard"),
         uiOutput("intro_page_ui")
       ), # tabpanel
-      ##############################################.
+      ############################################## .
       # PAGE 1 ----
-      ##############################################.
+      ############################################## .
       tabPanel(
         title = "Page 1",
         # Look at https://fontawesome.com/search?m=free for icons
         icon = icon_no_warning_fn("stethoscope"),
         value = "page1",
-
         h1("Page 1 title"),
         uiOutput("page_1_ui"),
         linebreaks(2),
@@ -55,14 +53,13 @@ ui <- fluidPage(
         DT::dataTableOutput("test_data_table"),
         linebreaks(2)
       ), # tabpanel
-      ##############################################.
+      ############################################## .
       # CONTACT PAGE ----
-      ##############################################.
+      ############################################## .
       tabPanel(
         title = "Contact",
         icon = icon_no_warning_fn("envelope"),
         value = "contact",
-
         h1("Contact us"),
         uiOutput("contact_page_ui")
       ) # tabpanel
