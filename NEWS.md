@@ -1,4 +1,4 @@
-# phstemplates (development version)
+# phstemplates 1.3.1
 
 * `read_sensitivity_label()` and `apply_sensitivity_label()` now support `openxlsx2` workbook objects in addition to file paths, allowing sensitivity labels to be applied without first saving the workbook to disk.
 
